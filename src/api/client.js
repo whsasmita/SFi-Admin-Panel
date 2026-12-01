@@ -1,8 +1,9 @@
 /**
- * API Client for SFi-admin-service REST Endpoints (http://localhost:5000/api)
+ * API Client for SFi-admin-service REST Endpoints (/api/v1)
+ * Uses centralized environment configuration from src/config/api.js
  */
 
-const BASE_URL = import.meta.env.VITE_ADMIN_API_URL || 'http://localhost:5000/api';
+import { buildRestUrl } from '../config/api.js';
 
 export const apiClient = {
   getToken() {
@@ -18,7 +19,7 @@ export const apiClient = {
   },
 
   async request(endpoint, options = {}) {
-    const url = `${BASE_URL}${endpoint}`;
+    const url = buildRestUrl(endpoint);
     const token = this.getToken();
 
     const headers = {
