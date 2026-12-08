@@ -39,7 +39,12 @@ export default function ArticleDetailPage({ articleId: propArticleId, onBack }) 
 
   // Translation Edit State
   const [isEditingTranslation, setIsEditingTranslation] = useState(false);
-  const [transEdit, setTransEdit] = useState({ title_en: '', content_en: '', content_summary_en: '' });
+  const [transEdit, setTransEdit] = useState({
+    title_th: '',
+    title_en: '',
+    content_en: '',
+    content_summary_en: '',
+  });
   const [isSavingTranslation, setIsSavingTranslation] = useState(false);
 
   // Quick Article Validation State
@@ -114,6 +119,7 @@ export default function ArticleDetailPage({ articleId: propArticleId, onBack }) 
         const art = res.data;
         setArticle(art);
         setTransEdit({
+          title_th: art.title_th || art.title || '',
           title_en: art.title_en || '',
           content_en: art.content_en || '',
           content_summary_en: art.content_summary_en || '',
@@ -324,25 +330,51 @@ export default function ArticleDetailPage({ articleId: propArticleId, onBack }) 
     }
   };
 
+  // Start / Cancel Translation Edit
+  const handleStartEditTranslation = () => {
+    setTransEdit({
+      title_th: article?.title_th || article?.title || '',
+      title_en: article?.title_en || '',
+      content_en: article?.content_en || '',
+      content_summary_en: article?.content_summary_en || '',
+    });
+    setIsEditingTranslation(true);
+  };
+
+  const handleCancelEditTranslation = () => {
+    setTransEdit({
+      title_th: article?.title_th || article?.title || '',
+      title_en: article?.title_en || '',
+      content_en: article?.content_en || '',
+      content_summary_en: article?.content_summary_en || '',
+    });
+    setIsEditingTranslation(false);
+  };
+
   // Handle Save Edited Translation
   const handleSaveTranslation = async () => {
     try {
       setIsSavingTranslation(true);
+      const nextTitleTh = transEdit.title_th.trim();
+      const nextTitleEn = transEdit.title_en.trim();
+
       await apiClient.updateArticle(activeArticleId, {
-        title_en: transEdit.title_en,
+        title_th: nextTitleTh,
+        title_en: nextTitleEn,
         content_en: transEdit.content_en,
         content_summary_en: transEdit.content_summary_en,
       });
       setIsEditingTranslation(false);
       setArticle((prev) => ({
         ...prev,
-        title_en: transEdit.title_en,
+        title_th: nextTitleTh,
+        title_en: nextTitleEn,
         content_en: transEdit.content_en,
         content_summary_en: transEdit.content_summary_en,
       }));
       setNlpFeedback({
         type: 'success',
-        message: 'Translation updated and saved to MySQL successfully.',
+        message: 'Titles & translation updated and saved to MySQL successfully.',
       });
     } catch (err) {
       setNlpFeedback({
@@ -825,12 +857,12 @@ export default function ArticleDetailPage({ articleId: propArticleId, onBack }) 
                   <Button variant="primary" size="sm" onClick={handleSaveTranslation} disabled={isSavingTranslation}>
                     {isSavingTranslation ? 'Saving...' : 'Save Translation'}
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => setIsEditingTranslation(false)}>
+                  <Button variant="ghost" size="sm" onClick={handleCancelEditTranslation} disabled={isSavingTranslation}>
                     Cancel
                   </Button>
                 </div>
               ) : (
-                <Button variant="outline" size="sm" onClick={() => setIsEditingTranslation(true)}>
+                <Button variant="outline" size="sm" onClick={handleStartEditTranslation}>
                   Edit Translation
                 </Button>
               )}
@@ -840,22 +872,46 @@ export default function ArticleDetailPage({ articleId: propArticleId, onBack }) 
 
         {isEditingTranslation ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#475569', marginBottom: 4 }}>
-                English Title (title_en)
-              </label>
-              <input
-                type="text"
-                value={transEdit.title_en}
-                onChange={(e) => setTransEdit((p) => ({ ...p, title_en: e.target.value }))}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: 4,
-                  border: '1px solid #cbd5e1',
-                  fontSize: 13,
-                }}
-              />
+            <div className="translation-comparison-grid">
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#475569', marginBottom: 4 }}>
+                  Original Thai Title (title_th)
+                </label>
+                <input
+                  type="text"
+                  maxLength={500}
+                  placeholder="Enter original Thai title..."
+                  value={transEdit.title_th}
+                  onChange={(e) => setTransEdit((p) => ({ ...p, title_th: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    padding: '8px 12px',
+                    borderRadius: 4,
+                    border: '1px solid #cbd5e1',
+                    fontSize: 13,
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#0284c7', marginBottom: 4 }}>
+                  Translated English Title (title_en)
+                </label>
+                <input
+                  type="text"
+                  maxLength={500}
+                  placeholder="Enter translated English title..."
+                  value={transEdit.title_en}
+                  onChange={(e) => setTransEdit((p) => ({ ...p, title_en: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    padding: '8px 12px',
+                    borderRadius: 4,
+                    border: '1px solid #cbd5e1',
+                    fontSize: 13,
+                  }}
+                />
+              </div>
             </div>
 
             <div>
@@ -878,26 +934,56 @@ export default function ArticleDetailPage({ articleId: propArticleId, onBack }) 
             </div>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div style={{ padding: '12px', background: '#f8fafc', borderRadius: 4, border: '1px solid #f1f5f9' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 6 }}>
-                Preprocessed Thai Content {article.content_th ? '(Cleaned)' : '(Raw)'}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {/* Side-by-Side Titles (Thai & English) */}
+            <div className="translation-comparison-grid">
+              <div style={{ padding: '12px', background: '#f8fafc', borderRadius: 4, border: '1px solid #f1f5f9' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 6 }}>
+                  Original Thai Title {article.title_th ? '(title_th)' : article.title ? '(Raw Title)' : '(title_th)'}
+                </div>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0f172a', lineHeight: 1.45, wordBreak: 'break-word' }}>
+                  {article.title_th || article.title || (
+                    <span style={{ color: '#94a3b8', fontWeight: 400 }}>-</span>
+                  )}
+                </div>
               </div>
-              <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.5, maxHeight: 180, overflowY: 'auto' }}>
-                {article.content_th || article.content_raw || '—'}
+
+              <div style={{ padding: '12px', background: '#f8fafc', borderRadius: 4, border: '1px solid #f1f5f9' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#0284c7', textTransform: 'uppercase', marginBottom: 6 }}>
+                  Translated English Title (title_en)
+                </div>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0f172a', lineHeight: 1.45, wordBreak: 'break-word' }}>
+                  {article.title_en || (
+                    <span style={{ color: '#94a3b8', fontWeight: 400, fontStyle: 'italic' }}>
+                      - (Not translated yet)
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
-            <div style={{ padding: '12px', background: '#f8fafc', borderRadius: 4, border: '1px solid #f1f5f9' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#0284c7', textTransform: 'uppercase', marginBottom: 6 }}>
-                Translated English Content (Full NLLB-200 Chunks)
+            {/* Side-by-Side Content (Thai & English) */}
+            <div className="translation-comparison-grid">
+              <div style={{ padding: '12px', background: '#f8fafc', borderRadius: 4, border: '1px solid #f1f5f9' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 6 }}>
+                  Preprocessed Thai Content {article.content_th ? '(Cleaned)' : '(Raw)'}
+                </div>
+                <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.5, maxHeight: 180, overflowY: 'auto' }}>
+                  {article.content_th || article.content_raw || '—'}
+                </div>
               </div>
-              <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.5, maxHeight: 180, overflowY: 'auto' }}>
-                {article.content_en || (
-                  <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>
-                    Not translated yet. Click '1. Run Translation (NLLB)' above.
-                  </span>
-                )}
+
+              <div style={{ padding: '12px', background: '#f8fafc', borderRadius: 4, border: '1px solid #f1f5f9' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#0284c7', textTransform: 'uppercase', marginBottom: 6 }}>
+                  Translated English Content (Full NLLB-200 Chunks)
+                </div>
+                <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.5, maxHeight: 180, overflowY: 'auto' }}>
+                  {article.content_en || (
+                    <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>
+                      Not translated yet. Click '1. Run Translation (NLLB)' above.
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -962,7 +1048,7 @@ export default function ArticleDetailPage({ articleId: propArticleId, onBack }) 
         loading={isPublishing}
       >
         <div style={{ padding: '12px 14px', backgroundColor: '#f8fafc', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 12 }}>
-          <div><strong>Article:</strong> {article.title_en || article.title}</div>
+          <div><strong>Article:</strong> {article.title_en || article.title_th || article.title || '-'}</div>
           <div style={{ marginTop: 6 }}>
             <strong>Approved Locations:</strong>{' '}
             <span style={{ color: '#059669', fontWeight: 700 }}>

@@ -51,7 +51,7 @@ export default function ArticleMetaHeader({
           </div>
 
           <h2 style={{ fontSize: 16, fontWeight: 700, color: '#0f172a', lineHeight: 1.3, marginBottom: 6 }}>
-            {article.title_en || article.title}
+            {article.title_en || article.title_th || article.title || '-'}
           </h2>
 
           {article.title_th && article.title_th !== article.title_en && (

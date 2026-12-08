@@ -583,3 +583,10 @@ body {
 .progress-bar-animated {
   animation: progress-stripe 0.8s linear infinite !important;
 }
+
+/* Responsive Side-by-Side Translation Comparison Grid */
+.translation-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
