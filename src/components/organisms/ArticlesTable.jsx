@@ -46,6 +46,7 @@ export default function ArticlesTable({
     { key: "VALIDATED", label: "Validated" },
     { key: "PUBLISHED_TO_KG", label: "Published to KG" },
     { key: "REJECTED", label: "Rejected" },
+    { key: "INCOMPLETE_ENTITIES", label: "Incomplete" },
   ];
 
   const statusOptions = [
@@ -54,6 +55,7 @@ export default function ArticlesTable({
     { value: "VALIDATED", label: "VALIDATED (Curated)" },
     { value: "PUBLISHED_TO_KG", label: "PUBLISHED_TO_KG" },
     { value: "REJECTED", label: "REJECTED (Invalid)" },
+    { value: "INCOMPLETE_ENTITIES", label: "INCOMPLETE_ENTITIES (Incomplete)" },
   ];
 
   // Reset selection when page or status filter changes
